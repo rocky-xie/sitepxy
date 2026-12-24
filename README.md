@@ -8,33 +8,11 @@ Chinese Notice: 如果无法查看此文档中的图片,请下载次项目后在
 
 1、Fork this repository
 
-2、Please rewrite the target host name in api/proxy.js to "google.com" by default.
+2、使用 Node.js 22 或 24。执行 `npm ci`、`npm test` 和 `npm run build`，然后用 `npm start` 启动。Vercel 项目选择 Next.js，使用默认构建和输出设置，删除控制台中旧的 /api/proxy 重写规则（如有）。
 
-```js
-const { createProxyMiddleware } = require("http-proxy-middleware");
+`app/[[...path]]/route.js` 接收首页和子路径，`lib/proxy.mjs` 固定转发到 https://www.google.com，另以 `/_google-consent/` 处理 consent.google.com 的同意页。请使用独立域名，仅用于匿名搜索。代理可以读取查询和 Cookie，请勿用于登录、支付或与其他应用共用 Cookie。外部搜索结果、其他 Google 子域、脚本动态生成的绝对地址仍可能直接访问原站。
 
-module.exports = (req, res) => {
-  let target = "https://www.google.com/"; //your website url
-  //   if (
-  //     req.url.startsWith("/api") ||
-  //     req.url.startsWith("/auth") ||
-  //     req.url.startsWith("/banner") ||
-  //     req.url.startsWith("/CollegeTask")
-  //   ) {
-  //     target = "http://106.15.2.32:6969";
-  //   }
-
-  createProxyMiddleware({
-    target,
-    changeOrigin: true,
-    pathRewrite: {
-      // rewrite request path `/backend`
-      //  /backend/user/login => http://google.com/user/login
-      //   "^/backend/": "/",
-    },
-  })(req, res);
-};
-```
+部署后在浏览器网络面板检查首页提交、`/search?q=中文%2Btest`、第二页及图片请求。确认地址、查询参数和跳转目标。Google 可能向数据中心 IP 返回 429、/sorry/ 或包含 /httpservice/retry/enablejs 的验证页（也可能是 200）。代理保留上游验证，不保证 Google 接受请求。502/504 请检查 Vercel 函数日志及出站连接。
 
 3、Registering your vercel account [vercel](https://vercel.com/)  
 4、To bind your GitHub account in Vercel's settings, please follow the steps below.
@@ -100,16 +78,14 @@ Setting the default item.
 
 ![](./asset/232826.jpg)
 
-## Chrome prompts that the website is not secure.
-
-![](./asset/031826.jpg)
-
-To disable Chrome security protection in Chrome browser settings.
-
-![](./asset/032114.jpg)
-
 ## Change which data center your service is in.
 
 This affects your ip address when you use google search.
 
 ![](./asset/233500.jpg)
+
+## 搜索结果跳转测试
+
+执行 `npm run test:navigation`，使用 Chromium 点击模拟结果，逐跳检查导航域名及点击跟踪请求。默认使用 /usr/bin/chromium，可通过 CHROMIUM 指定浏览器路径。fixture.vercel.app 仅是测试用的模拟域名。
+
+部署后可执行 `PROXY_ORIGIN=https://你的部署域名 npm run test:navigation`。脚本搜索 vercel，逐个点击首个结果页中包含 h3 的链接，记录跳转域名。测试将新标签链接改为在当前页打开，拦截外部页面导航。遇到验证页、缺少结果、直连 Google 导航或 ping 时测试失败。第三方结果可直接打开，测试不检查所有静态资源，也不保证覆盖脚本创建的新窗口。

@@ -6,16 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "test": "node test/proxy.test.mjs",
+    "test:navigation": "node test/navigation.mjs"
   },
   "dependencies": {
-    "next": "13.0.0",
-    "react": "18.2.0",
-    "react-dom": "18.2.0"
+    "next": "^16.5.3",
+    "parse5-sax-parser": "^8.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "eslint": "8.26.0",
-    "eslint-config-next": "13.0.0",
-    "http-proxy-middleware": "^2.0.6"
+    "playwright-core": "^1.66.1"
   }
 }
