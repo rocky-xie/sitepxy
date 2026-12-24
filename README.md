@@ -8,7 +8,7 @@ Chinese Notice: 如果无法查看此文档中的图片,请下载次项目后在
 
 1、Fork this repository
 
-2、使用 Node.js 22 或 24。执行 `npm ci`、`npm test` 和 `npm run build`，然后用 `npm start` 启动。Vercel 项目选择 Next.js，使用默认构建和输出设置，删除控制台中旧的 /api/proxy 重写规则（如有）。
+2、使用 Node.js 26.x。执行 `npm ci`、`npm test` 和 `npm run build`，然后用 `npm start` 启动。Vercel 项目选择 Next.js，使用默认构建和输出设置，删除控制台中旧的 /api/proxy 重写规则（如有）。
 
 `app/[[...path]]/route.js` 接收首页和子路径，`lib/proxy.mjs` 固定转发到 https://www.google.com，另以 `/_google-consent/` 处理 consent.google.com 的同意页。请使用独立域名，仅用于匿名搜索。代理可以读取查询和 Cookie，请勿用于登录、支付或与其他应用共用 Cookie。外部搜索结果、其他 Google 子域、脚本动态生成的绝对地址仍可能直接访问原站。
 
