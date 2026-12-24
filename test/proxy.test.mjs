@@ -77,5 +77,6 @@ test('search challenge stays local and preserves verification fields and 429', a
   const html = await response.text()
   assert.match(html, /<title>Google 需要验证<\/title>/)
   assert.ok(html.includes(form))
+  assert.ok(html.includes("Invalid domain for site key"))
   assert.ok(html.includes('id="proxy-verification"'))
 })
