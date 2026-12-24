@@ -62,3 +62,20 @@ test('consent stays on proxy and returns to search without changing continue', a
   const back = await proxy(new Request(site+'/_google-consent/save'),()=>Response.redirect('https://www.google.com'+path))
   assert.equal(back.headers.get('location'),path)
 })
+test('search challenge stays local and preserves verification fields and 429', async () => {
+  const target = 'https://www.google.com/sorry/index?continue=https%3A%2F%2Fwww.google.com%2Fsearch&q=opaque'
+  const redirect = await proxy(new Request(site+path),()=>Response.redirect(target))
+  const location = redirect.headers.get('location')
+  assert.equal(location,target.slice('https://www.google.com'.length))
+  const form = '<form action="/sorry/index"><input name="continue" value="https://www.google.com/search"></form>'
+  const response = await proxy(new Request(site+location),url=>{
+    assert.equal(url,target)
+    return new Response('<html><head><title>https://www.google.com/search?q=123</title></head><body>'+form+'</body></html>',
+      {status:429,headers:{'content-type':'text/html'}})
+  })
+  assert.equal(response.status,429)
+  const html = await response.text()
+  assert.match(html, /<title>Google 需要验证<\/title>/)
+  assert.ok(html.includes(form))
+  assert.ok(html.includes('id="proxy-verification"'))
+})
